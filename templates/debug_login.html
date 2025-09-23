@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Login</title>
+    <style>
+        body { font-family: Arial; max-width: 400px; margin: 50px auto; padding: 20px; }
+        input { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; }
+        .alert { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .alert-danger { background: #f8d7da; color: #721c24; }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-warning { background: #fff3cd; color: #856404; }
+        .alert-info { background: #d1ecf1; color: #0c5460; }
+        .debug-info { background: #f8f9fa; padding: 10px; margin: 10px 0; border: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+    <h2>Debug Login</h2>
+    
+    <div class="debug-info">
+        <strong>Test User:</strong><br>
+        Username: testuser<br>
+        Password: password123
+    </div>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    <form method="POST" onsubmit="console.log('Form submitted'); return true;">
+        <input type="text" name="username" placeholder="Username" required value="testuser">
+        <input type="password" name="password" placeholder="Password" required value="password123">
+        <button type="submit">Login</button>
+    </form>
+    
+    <p><a href="/">Home</a> | <a href="/register">Register</a> | <a href="/users">View Users</a></p>
+    
+    <script>
+        console.log('Debug login page loaded');
+        
+        // Log form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            console.log('=== FORM SUBMISSION ===');
+            const formData = new FormData(this);
+            for (let [key, value] of formData.entries()) {
+                console.log(key + ':', value);
+            }
+        });
+    </script>
+</body>
+</html>

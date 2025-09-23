@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Exchange{% endblock %}
+
+{% block content %}
+<section class="complete-exchange">
+    <h2>Complete Exchange & Leave Review</h2>
+    
+    <div class="exchange-summary">
+        <h3>Exchange Summary</h3>
+        <p>You exchanged skills with {{ other_user.username }}</p>
+        <p>{{ exchange.skill1.name }} ↔ {{ exchange.skill2.name }}</p>
+    </div>
+    
+    <form action="{{ url_for('complete_exchange', exchange_id=exchange.id) }}" method="POST" class="review-form">
+        <h3>Rate your experience with {{ other_user.username }}</h3>
+        
+        <div class="form-group">
+            <label for="rating">Rating</label>
+            <div class="star-rating">
+                {% for i in range(1, 6) %}
+                    <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" required>
+                    <label for="star{{ i }}" class="star-label">★</label>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="comment">Review Comment</label>
+            <textarea id="comment" name="comment" rows="4" placeholder="Share your experience with this skill exchange..." required></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Submit Review</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+
+<style>
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.star-rating input[type="radio"] {
+    display: none;
+}
+
+.star-rating label {
+    font-size: 2rem;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input[type="radio"]:checked ~ label {
+    color: #ffc107;
+}
+</style>
+{% endblock %}
+

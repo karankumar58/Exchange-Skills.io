@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap - Advanced Search</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1000px; 
+            margin: 50px auto; 
+            padding: 20px; 
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 15px 20px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 8px 8px 0 0;
+        }
+        .search-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        .search-section h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+        .skill-level-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .level-option {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        .level-option.selected {
+            border-color: #007bff;
+            background: #007bff;
+            color: white;
+        }
+        .level-option:hover {
+            border-color: #007bff;
+        }
+        .distance-slider {
+            margin: 10px 0;
+        }
+        .distance-value {
+            font-weight: bold;
+            color: #007bff;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .quick-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .quick-filter {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .quick-filter:hover, .quick-filter.active {
+            background: #007bff;
+            color: white;
+        }
+        .back-link {
+            color: #007bff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .saved-searches {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .saved-search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,123,255,0.2);
+        }
+        .saved-search-item:last-child {
+            border-bottom: none;
+        }
+        .save-search-btn {
+            background: #28a745;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .save-search-btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('search') }}" class="back-link">← Back to Simple Search</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Advanced Search</h1>
+            <p style="margin: 5px 0 0 0;">Find the perfect skill match with detailed filters</p>
+        </div>
+        
+        <div class="saved-searches">
+            <h4>💾 Quick Searches</h4>
+            <div class="quick-filters">
+                <button class="quick-filter" onclick="loadQuickSearch('programming')">Programming Near Me</button>
+                <button class="quick-filter" onclick="loadQuickSearch('languages')">Language Exchange</button>
+                <button class="quick-filter" onclick="loadQuickSearch('music')">Music Lessons</button>
+                <button class="quick-filter" onclick="loadQuickSearch('cooking')">Cooking Skills</button>
+                <button class="quick-filter" onclick="loadQuickSearch('fitness')">Fitness Training</button>
+            </div>
+        </div>
+        
+        <form method="POST" action="{{ url_for('advanced_search') }}">
+            <!-- Basic Search -->
+            <div class="search-section">
+                <h3>🎯 What are you looking for?</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="search_term">Skill or Keyword</label>
+                        <input type="text" id="search_term" name="search_term" placeholder="e.g., guitar, python, cooking, spanish">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select name="category" id="category">
+                            <option value="">All Categories</option>
+                            <option value="Art & Design">Art & Design</option>
+                            <option value="Business & Finance">Business & Finance</option>
+                            <option value="Cooking & Baking">Cooking & Baking</option>
+                            <option value="Crafts & DIY">Crafts & DIY</option>
+                            <option value="Education & Tutoring">Education & Tutoring</option>
+                            <option value="Fitness & Health">Fitness & Health</option>
+                            <option value="Languages">Languages</option>
+                            <option value="Music & Instruments">Music & Instruments</option>
+                            <option value="Photography & Video">Photography & Video</option>
+                            <option value="Programming & Tech">Programming & Tech</option>
+                            <option value="Sports & Recreation">Sports & Recreation</option>
+                            <option value="Writing & Editing">Writing & Editing</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Skill Type</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="skill_types" value="offered" id="offered" checked>
+                            <label for="offered">Skills Offered</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="skill_types" value="wanted" id="wanted" checked>
+                            <label for="wanted">Skills Wanted</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Skill Level -->
+            <div class="search-section">
+                <h3>📊 Skill Level</h3>
+                <div class="form-group">
+                    <label>Looking for teachers at level:</label>
+                    <div class="skill-level-selector">
+                        <div class="level-option" data-level="beginner">🌱 Beginner</div>
+                        <div class="level-option" data-level="intermediate">🌿 Intermediate</div>
+                        <div class="level-option" data-level="advanced">🌳 Advanced</div>
+                        <div class="level-option" data-level="expert">🏆 Expert</div>
+                    </div>
+                    <input type="hidden" name="skill_levels" id="skill_levels">
+                </div>
+            </div>
+            
+            <!-- Location & Availability -->
+            <div class="search-section">
+                <h3>📍 Location & Meeting Preferences</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location">Your Location</label>
+                        <input type="text" id="location" name="location" placeholder="City, State or ZIP code">
+                    </div>
+                    <div class="form-group">
+                        <label for="distance">Maximum Distance</label>
+                        <input type="range" id="distance" name="distance" min="5" max="100" value="25" class="distance-slider">
+                        <div>Within <span class="distance-value" id="distance-value">25</span> miles</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Meeting Preferences</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="meeting_types" value="online" id="online" checked>
+                            <label for="online">💻 Online</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="meeting_types" value="in_person" id="in_person" checked>
+                            <label for="in_person">🤝 In Person</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="meeting_types" value="hybrid" id="hybrid">
+                            <label for="hybrid">🔄 Hybrid</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- User Preferences -->
+            <div class="search-section">
+                <h3>👤 User Preferences</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="min_rating">Minimum Rating</label>
+                        <select name="min_rating" id="min_rating">
+                            <option value="">Any Rating</option>
+                            <option value="3">⭐⭐⭐ 3+ Stars</option>
+                            <option value="4">⭐⭐⭐⭐ 4+ Stars</option>
+                            <option value="5">⭐⭐⭐⭐⭐ 5 Stars Only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="response_time">Response Time</label>
+                        <select name="response_time" id="response_time">
+                            <option value="">Any Response Time</option>
+                            <option value="1">Within 1 hour</option>
+                            <option value="24">Within 24 hours</option>
+                            <option value="72">Within 3 days</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>User Activity</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="user_filters" value="verified" id="verified">
+                            <label for="verified">✅ Verified Users Only</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="user_filters" value="active" id="active">
+                            <label for="active">🟢 Active This Week</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="user_filters" value="experienced" id="experienced">
+                            <label for="experienced">🏅 Experienced Teachers (5+ exchanges)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; text-align: center;">
+                <button type="submit">🔍 Search Skills</button>
+                <button type="button" class="btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                <button type="button" class="save-search-btn" onclick="saveSearch()">💾 Save Search</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        // Distance slider
+        document.getElementById('distance').addEventListener('input', function() {
+            document.getElementById('distance-value').textContent = this.value;
+        });
+        
+        // Skill level selector
+        document.querySelectorAll('.level-option').forEach(option => {
+            option.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                updateSkillLevels();
+            });
+        });
+        
+        function updateSkillLevels() {
+            const selected = Array.from(document.querySelectorAll('.level-option.selected'))
+                .map(el => el.dataset.level);
+            document.getElementById('skill_levels').value = selected.join(',');
+        }
+        
+        // Quick search presets
+        function loadQuickSearch(type) {
+            resetForm();
+            
+            switch(type) {
+                case 'programming':
+                    document.getElementById('search_term').value = 'programming';
+                    document.getElementById('category').value = 'Programming & Tech';
+                    document.querySelector('[data-level="intermediate"]').click();
+                    document.querySelector('[data-level="advanced"]').click();
+                    break;
+                case 'languages':
+                    document.getElementById('search_term').value = 'language';
+                    document.getElementById('category').value = 'Languages';
+                    document.getElementById('online').checked = true;
+                    break;
+                case 'music':
+                    document.getElementById('search_term').value = 'music';
+                    document.getElementById('category').value = 'Music & Instruments';
+                    document.getElementById('in_person').checked = true;
+                    break;
+                case 'cooking':
+                    document.getElementById('search_term').value = 'cooking';
+                    document.getElementById('category').value = 'Cooking & Baking';
+                    document.getElementById('in_person').checked = true;
+                    break;
+                case 'fitness':
+                    document.getElementById('search_term').value = 'fitness';
+                    document.getElementById('category').value = 'Fitness & Health';
+                    document.getElementById('in_person').checked = true;
+                    break;
+            }
+            
+            // Highlight active quick filter
+            document.querySelectorAll('.quick-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+        
+        function resetForm() {
+            document.querySelector('form').reset();
+            document.querySelectorAll('.level-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.getElementById('skill_levels').value = '';
+            document.getElementById('distance-value').textContent = '25';
+            document.querySelectorAll('.quick-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+        
+        function saveSearch() {
+            // In a real app, this would save to the database
+            alert('Search saved! You can access it from your dashboard.');
+        }
+        
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const searchTerm = document.getElementById('search_term').value.trim();
+            const category = document.getElementById('category').value;
+            
+            if (!searchTerm && !category) {
+                alert('Please enter a search term or select a category');
+                e.preventDefault();
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap - Search Results</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1000px; 
+            margin: 50px auto; 
+            padding: 20px; 
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .results-header h2 {
+            margin: 0;
+            color: #333;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .results-count {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .skill-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+            position: relative;
+        }
+        .skill-category {
+            background: #007bff;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .skill-type {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .skill-type.offered {
+            background: #28a745;
+            color: white;
+        }
+        .skill-type.wanted {
+            background: #ffc107;
+            color: #212529;
+        }
+        .skill-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .skill-card p {
+            color: #666;
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+        .skill-user {
+            margin: 15px 0;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+        .skill-user a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .skill-user a:hover {
+            text-decoration: underline;
+        }
+        .empty-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-results h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            color: #007bff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 600px) {
+            .results-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('search') }}" class="back-link">← Back to Search</a>
+        
+        <div class="results-header">
+            <h2>Search Results for "{{ search_term }}"</h2>
+            <a href="{{ url_for('search') }}" class="btn btn-secondary">New Search</a>
+        </div>
+        
+        {% if skills %}
+            <div class="results-count">
+                <p>Found <strong>{{ skills|length }}</strong> result{% if skills|length != 1 %}s{% endif %}</p>
+            </div>
+            
+            <div class="skills-grid">
+                {% for skill in skills %}
+                    <div class="skill-card">
+                        <div class="skill-category">{{ skill.category }}</div>
+                        
+                        {% if skill.user_id_offered %}
+                            <span class="skill-type offered">Offered</span>
+                            <h3>{{ skill.name }}</h3>
+                            <p>{{ skill.description[:150] }}{% if skill.description|length > 150 %}...{% endif %}</p>
+                            <div class="skill-user">
+                                <span style="color: #666;">Offered by:</span><br>
+                                <a href="{{ url_for('profile', username=skill.offered_by.username) }}">{{ skill.offered_by.username }}</a>
+                            </div>
+                            {% if 'user_id' in session and session['user_id'] != skill.user_id_offered %}
+                                <a href="{{ url_for('propose_exchange', skill_id=skill.id) }}" class="btn btn-primary btn-small">Propose Exchange</a>
+                            {% elif 'user_id' not in session %}
+                                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-small">Login to Connect</a>
+                            {% endif %}
+                        {% else %}
+                            <span class="skill-type wanted">Wanted</span>
+                            <h3>{{ skill.name }}</h3>
+                            <p>{{ skill.description[:150] }}{% if skill.description|length > 150 %}...{% endif %}</p>
+                            <div class="skill-user">
+                                <span style="color: #666;">Wanted by:</span><br>
+                                <a href="{{ url_for('profile', username=skill.wanted_by.username) }}">{{ skill.wanted_by.username }}</a>
+                            </div>
+                            {% if 'user_id' in session and session['user_id'] != skill.user_id_wanted %}
+                                <a href="{{ url_for('propose_exchange', skill_id=skill.id) }}" class="btn btn-primary btn-small">Propose Exchange</a>
+                            {% elif 'user_id' not in session %}
+                                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-small">Login to Connect</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-results">
+                <h3>No skills found</h3>
+                <p>No skills found matching your search criteria.</p>
+                <p>Try searching with different keywords or browse all categories.</p>
+                <a href="{{ url_for('search') }}" class="btn btn-primary">Try Another Search</a>
+                {% if 'user_id' in session %}
+                    <a href="{{ url_for('add_skill') }}" class="btn btn-secondary">Add a Skill</a>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+        {% if 'user_id' not in session and skills %}
+            <div style="margin-top: 30px; padding: 20px; background: #e7f3ff; border-radius: 8px; border-left: 4px solid #007bff;">
+                <h4 style="margin: 0 0 10px 0;">Ready to connect?</h4>
+                <p style="margin: 0 0 15px 0;">Join SkillSwap to message these users and propose skill exchanges!</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Join SkillSwap</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

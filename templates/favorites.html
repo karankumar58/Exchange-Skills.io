@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSwap - My Favorites</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 1000px; 
+            margin: 50px auto; 
+            padding: 20px; 
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 15px 20px;
+            margin: -20px -20px 20px -20px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab.active {
+            background: white;
+            border-bottom-color: #007bff;
+            color: #007bff;
+        }
+        .tab:hover {
+            background: #e9ecef;
+        }
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .favorite-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .favorite-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .favorite-type {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .favorite-type.skill {
+            background: #007bff;
+            color: white;
+        }
+        .favorite-type.user {
+            background: #28a745;
+            color: white;
+        }
+        .skill-category {
+            background: #007bff;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .favorite-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .favorite-card p {
+            color: #666;
+            margin: 10px 0;
+            line-height: 1.4;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+        .user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .back-link {
+            color: #007bff;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .favorite-date {
+            font-size: 11px;
+            color: #999;
+            margin-top: 10px;
+        }
+        .remove-favorite {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .remove-favorite:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+    
+    <div class="container">
+        <div class="header">
+            <h1>⭐ My Favorites</h1>
+            <span>{{ favorites|length }} saved item{% if favorites|length != 1 %}s{% endif %}</span>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="filterFavorites('all')">All Favorites</div>
+            <div class="tab" onclick="filterFavorites('skills')">Skills</div>
+            <div class="tab" onclick="filterFavorites('users')">Users</div>
+        </div>
+        
+        {% if favorites %}
+            <div class="favorites-grid">
+                {% for favorite in favorites %}
+                    <div class="favorite-card" data-type="{{ favorite.type }}">
+                        <button class="remove-favorite" onclick="removeFavorite({{ favorite.id }})" title="Remove from favorites">×</button>
+                        
+                        {% if favorite.type == 'skill' %}
+                            <div class="favorite-type skill">SKILL</div>
+                            <div class="skill-category">{{ favorite.skill.category }}</div>
+                            <h3>{{ favorite.skill.name }}</h3>
+                            <p>{{ favorite.skill.description[:150] }}{% if favorite.skill.description|length > 150 %}...{% endif %}</p>
+                            
+                            <div class="user-info">
+                                {% if favorite.skill.user_id_offered %}
+                                    <div class="user-avatar">{{ favorite.skill.offered_by.username[0]|upper }}</div>
+                                    <span>Offered by {{ favorite.skill.offered_by.username }}</span>
+                                {% else %}
+                                    <div class="user-avatar">{{ favorite.skill.wanted_by.username[0]|upper }}</div>
+                                    <span>Wanted by {{ favorite.skill.wanted_by.username }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="card-actions">
+                                <a href="{{ url_for('propose_exchange', skill_id=favorite.skill.id) }}" class="btn btn-primary">Propose Exchange</a>
+                                {% if favorite.skill.user_id_offered %}
+                                    <a href="{{ url_for('profile', username=favorite.skill.offered_by.username) }}" class="btn btn-secondary">View Profile</a>
+                                {% else %}
+                                    <a href="{{ url_for('profile', username=favorite.skill.wanted_by.username) }}" class="btn btn-secondary">View Profile</a>
+                                {% endif %}
+                            </div>
+                            
+                        {% elif favorite.type == 'user' %}
+                            <div class="favorite-type user">USER</div>
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <div class="user-avatar" style="width: 50px; height: 50px; font-size: 18px;">{{ favorite.user.username[0]|upper }}</div>
+                                <div>
+                                    <h3 style="margin: 0;">{{ favorite.user.username }}</h3>
+                                    <p style="margin: 5px 0; color: #666;">{{ favorite.user.location or 'Location not specified' }}</p>
+                                </div>
+                            </div>
+                            
+                            <p>{{ favorite.user.bio[:150] if favorite.user.bio else 'No bio available.' }}{% if favorite.user.bio and favorite.user.bio|length > 150 %}...{% endif %}</p>
+                            
+                            <div style="margin: 15px 0;">
+                                <strong>Skills:</strong> {{ favorite.user.skills_offered|length }} offered, {{ favorite.user.skills_wanted|length }} wanted
+                            </div>
+                            
+                            <div class="card-actions">
+                                <a href="{{ url_for('profile', username=favorite.user.username) }}" class="btn btn-primary">View Profile</a>
+                                <a href="{{ url_for('conversation', user_id=favorite.user.id) }}" class="btn btn-secondary">Send Message</a>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="favorite-date">
+                            Saved on {{ favorite.created_at.strftime('%B %d, %Y') }}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>⭐ No favorites yet</h3>
+                <p>Start exploring skills and users to build your favorites collection!</p>
+                <p>You can save skills and users you're interested in for easy access later.</p>
+                <a href="{{ url_for('search') }}" class="btn btn-primary">Explore Skills</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        function filterFavorites(type) {
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter favorites
+            document.querySelectorAll('.favorite-card').forEach(card => {
+                if (type === 'all' || card.dataset.type === type) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        function removeFavorite(favoriteId) {
+            if (confirm('Remove this item from your favorites?')) {
+                fetch(`/remove_favorite/${favoriteId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the card from the page
+                        document.querySelector(`[data-favorite-id="${favoriteId}"]`).remove();
+                        
+                        // Update header count
+                        const remaining = document.querySelectorAll('.favorite-card').length - 1;
+                        document.querySelector('.header span').textContent = 
+                            `${remaining} saved item${remaining !== 1 ? 's' : ''}`;
+                        
+                        // Show empty state if no favorites left
+                        if (remaining === 0) {
+                            location.reload();
+                        }
+                    } else {
+                        alert('Failed to remove favorite. Please try again.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to remove favorite. Please try again.');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
